@@ -1,0 +1,177 @@
+<div class="bg-[#003380] text-white p-6 flex items-center gap-6 shadow-lg w-full">
+    <div (click)="irAlDashboard()"
+         class="bg-white p-3 rounded-xl flex items-center justify-center shadow-inner cursor-pointer hover:bg-gray-100 transition-colors"
+         style="width: 80px; height: 80px;"
+         title="Volver al Inicio">
+        <img src="logo_sebaj.png" alt="Logo SEBAJ" class="max-h-full max-w-full object-contain">
+    </div>
+    <div>
+        <h1 class="text-3xl font-extrabold leading-tight">Gestión de Beneficiarios</h1>
+        <p class="text-lg opacity-80">Sistema de Registro y Control Institucional</p>
+    </div>
+</div>
+<div class="w-full px-4 py-8 bg-gray-50 min-h-screen">
+
+    <form #formBeneficiario="ngForm" class="bg-white rounded-2xl shadow-md border border-gray-200 overflow-hidden mb-10">
+        <div class="bg-[#eef2f8] px-8 py-6 border-b border-gray-200">
+            <h2 class="text-[#003380] font-bold text-2xl flex items-center gap-2">
+                {{ editando ? '📝 Editar Registro' : '➕ Nuevo Registro de Beneficiario' }}
+            </h2>
+            <p class="text-base text-gray-600 mt-1">Por favor, ingrese los datos personales del Beneficiario.</p>
+        </div>
+
+        <div class="p-8 space-y-10">
+            <div>
+                <h3 class="text-gray-400 uppercase text-sm font-bold tracking-widest mb-6 border-b pb-2">Datos Personales</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                    <div class="space-y-2">
+                        <label class="block text-base font-bold text-gray-700">Nombre(s) <span class="text-red-500">*</span></label>
+                        <input class="input-field text-lg py-3" [(ngModel)]="beneficiario.nombre" name="nombre" required placeholder="Nombres">
+                    </div>
+                    <div class="space-y-2">
+                        <label class="block text-base font-bold text-gray-700">Apellido Paterno <span class="text-red-500">*</span></label>
+                        <input class="input-field text-lg py-3" [(ngModel)]="beneficiario.apellido_paterno" name="ap_paterno" required placeholder="Primer apellido">
+                    </div>
+                    <div class="space-y-2">
+                        <label class="block text-base font-bold text-gray-700">Apellido Materno <span class="text-red-500">*</span></label>
+                        <input class="input-field text-lg py-3" [(ngModel)]="beneficiario.apellido_materno" name="ap_materno" required placeholder="Segundo apellido">
+                    </div>
+                    <div class="space-y-2">
+                        <label class="block text-base font-bold text-gray-700">CURP <span class="text-red-500">*</span></label>
+                        <input class="input-field text-lg font-mono py-3 uppercase" [(ngModel)]="beneficiario.curp" name="curp" required maxlength="18" placeholder="18 caracteres">
+                    </div>
+                    <div class="space-y-2">
+                        <label class="block text-base font-bold text-gray-700">Fecha de Nacimiento <span class="text-red-500">*</span></label>
+                        <input type="date" class="input-field text-lg py-3" [(ngModel)]="beneficiario.fecha_nacimiento" name="fecha_nac" required>
+                    </div>
+                    <div class="space-y-2">
+                        <label class="block text-base font-bold text-gray-700">Sexo <span class="text-red-500">*</span></label>
+                        <select class="input-field text-lg py-3" [(ngModel)]="beneficiario.sexo" name="sexo" required>
+                            <option value="">Seleccione...</option>
+                            <option value="Masculino">Masculino</option>
+                            <option value="Femenino">Femenino</option>
+                        </select>
+                    </div>
+                    <div class="space-y-2">
+                        <label class="block text-base font-bold text-gray-700">Teléfono de Contacto <span class="text-red-500">*</span></label>
+                        <input class="input-field text-lg py-3" [(ngModel)]="beneficiario.telefono" name="telefono" required placeholder="10 dígitos">
+                    </div>
+                    <div class="space-y-2">
+                        <label class="block text-base font-bold text-gray-700">Correo Electrónico (Opcional)</label>
+                        <input type="email" class="input-field text-lg py-3" [(ngModel)]="beneficiario.correo" name="correo" placeholder="ejemplo@correo.com">
+                    </div>
+                    <div class="lg:col-span-1 space-y-2">
+                        <label class="block text-base font-bold text-gray-700">Dirección Completa <span class="text-red-500">*</span></label>
+                        <input class="input-field text-lg py-3" [(ngModel)]="beneficiario.direccion" name="direccion" required placeholder="Colonia, Calle y Número">
+                    </div>
+                </div>
+            </div>
+
+            <div>
+                <h3 class="text-gray-400 uppercase text-sm font-bold tracking-widest mb-6 border-b pb-2">Información Académica y Salud</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+                    <div class="space-y-2">
+                        <label class="block text-base font-bold text-gray-700">Escolaridad</label>
+                        <input class="input-field text-lg py-3" [(ngModel)]="beneficiario.escolaridad" name="escolaridad" placeholder="Ej. Primaria">
+                    </div>
+                    <div class="space-y-2">
+                        <label class="block text-base font-bold text-gray-700">Grado</label>
+                        <input class="input-field text-lg py-3" [(ngModel)]="beneficiario.grado_estudio" name="grado" placeholder="Ej. 5to Semestre">
+                    </div>
+                    <div class="space-y-2">
+                        <label class="block text-base font-bold text-gray-700">¿Padece de alguna Discapacidad?</label>
+                        <select class="input-field text-lg py-3" [(ngModel)]="beneficiario.tiene_discapacidad" name="discapacidad_opc">
+                            <option value="No">No</option>
+                            <option value="Sí">Sí</option>
+                        </select>
+                    </div>
+                    <div class="space-y-2" *ngIf="beneficiario.tiene_discapacidad === 'Sí'">
+                        <label class="block text-base font-bold text-gray-700">¿Cuál Discapacidad? <span class="text-red-500">*</span></label>
+                        <input class="input-field text-lg py-3 border-blue-300 bg-blue-50" [(ngModel)]="beneficiario.cual_discapacidad" name="cual_disc" [required]="beneficiario.tiene_discapacidad === 'Sí'" placeholder="Describa la discapacidad">
+                    </div>
+                </div>
+            </div>
+
+            <div>
+                <h3 class="text-gray-400 uppercase text-sm font-bold tracking-widest mb-6 border-b pb-2">Datos del Tutor / Responsable</h3>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                    <div class="space-y-2">
+                        <label class="block text-base font-bold text-gray-700">Nombre del Tutor <span class="text-red-500">*</span></label>
+                        <input class="input-field text-lg py-3" [(ngModel)]="beneficiario.nombre_tutor" name="tutor_nom" required placeholder="Nombre completo del tutor">
+                    </div>
+                    <div class="space-y-2">
+                        <label class="block text-base font-bold text-gray-700">Teléfono del Tutor <span class="text-red-500">*</span></label>
+                        <input class="input-field text-lg py-3" [(ngModel)]="beneficiario.telefono_tutor" name="tutor_tel" required placeholder="10 dígitos">
+                    </div>
+                    <div class="space-y-2">
+                        <label class="block text-base font-bold text-gray-700">Parentesco / Relación <span class="text-red-500">*</span></label>
+                        <input class="input-field text-lg py-3" [(ngModel)]="beneficiario.parentesco_tutor" name="tutor_par" required placeholder="Ej. Tía, Abuela, Hermano">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="p-8 bg-gray-50 border-t border-gray-200 flex justify-end gap-4">
+            <button type="button" (click)="limpiarFormulario()" class="px-8 py-3 rounded-xl border-2 border-gray-300 font-bold text-gray-600 hover:bg-gray-100 transition-all text-lg flex items-center gap-2">
+                Cancelar
+            </button>
+            <button type="button" (click)="editando ? actualizar() : guardar()"
+                    [disabled]="formBeneficiario.invalid"
+                    [class.opacity-50]="formBeneficiario.invalid"
+                    [class.cursor-not-allowed]="formBeneficiario.invalid"
+                    [class.bg-[#1a56db]]="editando && formBeneficiario.valid"
+                    class="px-10 py-3 bg-[#003380] text-white rounded-xl font-bold hover:bg-[#002660] shadow-lg transition-all text-lg flex items-center gap-2">
+                {{ editando ? 'Guardar Cambios' : 'Registrar Beneficiario' }}
+            </button>
+        </div>
+    </form>
+
+    <div class="bg-white rounded-2xl shadow-md border border-gray-200 overflow-hidden">
+        <div class="bg-[#003380] px-8 py-5 border-b border-gray-200">
+            <h2 class="text-white font-bold text-xl">Registros Existentes</h2>
+        </div>
+
+        <div class="p-0 overflow-x-auto">
+            <table class="w-full text-left">
+                <thead class="bg-gray-100 text-gray-700 uppercase text-sm font-bold">
+                    <tr>
+                        <th class="px-8 py-4 border-b">ID</th>
+                        <th class="px-8 py-4 border-b">Nombre Completo</th>
+                        <th class="px-8 py-4 border-b">Tutor</th>
+                        <th class="px-8 py-4 border-b">Estado</th>
+                        <th class="px-8 py-4 border-b text-center">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-200">
+                    <tr *ngFor="let item of listaBeneficiarios" class="hover:bg-blue-50 transition-colors">
+                        <td class="px-8 py-5 font-bold text-gray-500 text-lg">#{{ item.id_beneficiario }}</td>
+                        <td class="px-8 py-5 text-lg font-semibold text-gray-800">
+                            {{ item.nombre }} {{ item.apellido_paterno }} {{ item.apellido_materno }}
+                            <div class="text-xs text-blue-600 font-mono">{{ item.curp }}</div>
+                        </td>
+                        <td class="px-8 py-5 text-base text-gray-600">
+                            {{ item.nombre_tutor || 'Sin tutor registrado' }}
+                            <span class="block text-xs italic">{{ item.parentesco_tutor }}</span>
+                        </td>
+                        <td class="px-8 py-5 text-base">
+                            <span [class]="item.estado === 'Activo' ? 'bg-green-100 text-green-800 border-green-200' : 'bg-red-100 text-red-800 border-red-200'"
+                                  class="px-4 py-1.5 rounded-full font-bold border">
+                                {{ item.estado }}
+                            </span>
+                        </td>
+                        <td class="px-8 py-5 text-center">
+                            <div class="flex justify-center gap-6">
+                                <button (click)="seleccionarBeneficiario(item)" class="text-blue-600 hover:text-blue-900 font-bold flex items-center gap-1 text-lg">
+                                    Editar
+                                </button>
+                                <button (click)="desactivar(item.id_beneficiario)" class="text-red-500 hover:text-red-800 font-bold flex items-center gap-1 text-lg">
+                                    Desactivar
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

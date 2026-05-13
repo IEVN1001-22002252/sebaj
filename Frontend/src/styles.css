@@ -1,0 +1,24 @@
+@import "flatpickr/dist/flatpickr.min.css";
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+
+@layer components {
+  .input-field {
+    @apply w-full border border-gray-300 rounded-lg px-4 py-2 text-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-gray-50;
+  }
+
+  .btn-primary {
+    @apply bg-[#003380] hover:bg-[#002660] text-white px-6 py-2 rounded-lg flex items-center gap-2 transition-all font-medium;
+  }
+
+  .btn-secondary {
+    @apply border border-gray-300 hover:bg-gray-100 text-gray-700 px-6 py-2 rounded-lg flex items-center gap-2 transition-all;
+  }
+}
+
+body {
+  @apply bg-[#f4f7fa]; /* Color de fondo suave de la imagen */
+}
+

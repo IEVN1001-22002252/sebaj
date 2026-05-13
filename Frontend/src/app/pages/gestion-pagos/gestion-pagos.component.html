@@ -1,0 +1,147 @@
+<div class="bg-[#003380] text-white p-6 flex items-center gap-6 shadow-lg w-full">
+    <div (click)="irAlDashboard()"
+         class="bg-white p-3 rounded-xl flex items-center justify-center shadow-inner cursor-pointer hover:bg-gray-100 transition-colors"
+         style="width: 80px; height: 80px;"
+         title="Volver al Inicio">
+        <img src="logo_sebaj.png" alt="Logo SEBAJ" class="max-h-full max-w-full object-contain">
+    </div>
+    <div>
+        <h1 class="text-3xl font-extrabold leading-tight">Gestión de Pagos</h1>
+        <p class="text-lg opacity-80">Control de abonos y saldos pendientes</p>
+    </div>
+</div>
+
+<div class="w-full px-4 py-8 bg-gray-50 min-h-screen">
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-10">
+
+        <div class="bg-white rounded-2xl shadow-md border border-gray-200 overflow-hidden">
+            <div class="bg-[#eef2f8] px-8 py-4 border-b flex items-center gap-2">
+                <span class="text-xl">👤</span>
+                <h2 class="text-[#003380] font-bold text-xl">Datos del Beneficiario</h2>
+            </div>
+            <div class="p-8 space-y-6">
+                <div>
+                    <label class="block text-sm font-bold text-gray-700 mb-2">Buscar Beneficiario</label>
+                    <div class="relative">
+                        <input type="text"
+                               [(ngModel)]="terminoBusqueda"
+                               (input)="filtrarBeneficiarios()"
+                               (focus)="mostrarDropdown = true"
+                               placeholder="Escribe el nombre del beneficiario..."
+                               class="w-full border-2 border-gray-100 rounded-xl py-3 px-4 focus:border-[#003380] outline-none transition-all">
+
+                        <div *ngIf="mostrarDropdown && beneficiariosFiltrados.length > 0"
+                             class="absolute z-10 w-full bg-white mt-1 border border-gray-200 rounded-xl shadow-xl max-h-60 overflow-y-auto">
+                            <div *ngFor="let b of beneficiariosFiltrados"
+                                 (click)="seleccionarBeneficiario(b)"
+                                 class="px-4 py-3 hover:bg-blue-50 cursor-pointer text-sm border-b last:border-b-0 flex justify-between items-center">
+                                 <span>{{b.nombre}} {{b.apellido_paterno}}</span>
+
+                                 <span *ngIf="tieneDeuda(b.id_beneficiario)"
+                                       class="bg-red-100 text-red-600 text-[10px] font-bold px-2 py-0.5 rounded-full uppercase">
+                                       Pendiente
+                                 </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="text-xs font-bold text-gray-400 uppercase tracking-wider">CURP</label>
+                        <div class="bg-gray-50 p-3 rounded-lg text-gray-600 border border-gray-100 font-mono">
+                            {{ beneficiarioSeleccionado?.curp || '---' }}
+                        </div>
+                    </div>
+                    <div>
+                        <label class="text-xs font-bold text-gray-400 uppercase tracking-wider">Teléfono</label>
+                        <div class="bg-gray-50 p-3 rounded-lg text-gray-600 border border-gray-100">
+                            {{ beneficiarioSeleccionado?.telefono || '---' }}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-2xl shadow-md border border-gray-200 overflow-hidden">
+            <div class="bg-[#eef2f8] px-8 py-4 border-b flex items-center gap-2">
+                <span class="text-xl">📖</span>
+                <h2 class="text-[#003380] font-bold text-xl">Concepto de Pago</h2>
+            </div>
+            <div class="p-8 space-y-6">
+                <div class="grid grid-cols-2 gap-4">
+                    <button (click)="seleccionarTipo(1)"
+                            [ngClass]="tipoSeleccionado === 1 ? 'bg-[#003380] text-white shadow-md' : 'bg-gray-100 text-gray-500'"
+                            class="py-3 rounded-xl font-bold transition-all hover:opacity-90">🎨 Talleres</button>
+                    <button (click)="seleccionarTipo(2)"
+                            [ngClass]="tipoSeleccionado === 2 ? 'bg-[#003380] text-white shadow-md' : 'bg-gray-100 text-gray-500'"
+                            class="py-3 rounded-xl font-bold transition-all hover:opacity-90">🩺 Consultas</button>
+                </div>
+
+                <div *ngIf="tipoSeleccionado > 0">
+                    <label class="block text-sm font-bold text-gray-700 mb-2">Cuentas con Deuda</label>
+                    <select [(ngModel)]="pago.id_inscripcion" (change)="onInscripcionChange()"
+                            class="w-full border-2 border-blue-100 rounded-xl py-3 px-4 bg-blue-50 focus:border-[#003380] outline-none font-medium">
+                        <option value="">{{ listaPendientes.length > 0 ? '-- Seleccionar Cuenta --' : 'No hay deudas en esta área' }}</option>
+                        <option *ngFor="let i of listaPendientes" [value]="i.id_inscripcion">
+                            {{ i.nombre_programa }} ({{ i.estado }})
+                        </option>
+                    </select>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8" *ngIf="inscripcionSeleccionada">
+        <div class="bg-white rounded-2xl shadow-md border border-gray-200 p-8">
+            <h2 class="text-[#003380] font-bold text-xl mb-6">Resumen Contable</h2>
+            <div class="space-y-4">
+                <div class="flex justify-between items-center">
+                    <span class="text-gray-500">Costo con Descuento:</span>
+                    <span class="text-gray-900 font-semibold">${{ inscripcionSeleccionada.monto_con_descuento | number:'1.2-2' }}</span>
+                </div>
+                <div class="flex justify-between items-center">
+                    <span class="text-gray-500">Total ya Abonado:</span>
+                    <span class="text-green-600 font-bold">${{ inscripcionSeleccionada.total_abonado | number:'1.2-2' }}</span>
+                </div>
+                <div class="border-t border-dashed pt-4 flex justify-between items-center">
+                    <span class="text-[#003380] font-bold text-lg">Saldo Restante:</span>
+                    <span class="text-red-600 font-extrabold text-3xl animate-pulse">
+                        ${{ inscripcionSeleccionada.saldo_pendiente | number:'1.2-2' }}
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-2xl shadow-md border border-gray-200 p-8 space-y-6">
+            <h2 class="text-gray-800 font-bold text-xl">Registrar Entrada</h2>
+            <div>
+                <label class="block text-sm font-bold text-gray-600 mb-2">Cantidad a recibir ($)</label>
+                <div class="relative">
+                    <span class="absolute left-4 top-1/2 -translate-y-1/2 text-3xl font-bold text-green-600">$</span>
+                    <input type="number" [(ngModel)]="pago.monto_pagado"
+                           class="w-full text-4xl font-black text-green-700 bg-green-50 border-2 border-green-200 rounded-2xl py-4 pl-10 pr-4 outline-none focus:border-green-500 shadow-inner"
+                           placeholder="0.00">
+                </div>
+            </div>
+            <div>
+                <label class="block text-sm font-bold text-gray-600 mb-2">Forma de Pago</label>
+                <select [(ngModel)]="pago.metodo_pago"
+                        class="w-full border-2 border-gray-100 rounded-xl py-3 px-4 outline-none focus:border-[#003380] font-semibold bg-white">
+                    <option value="Efectivo">💵 Efectivo</option>
+                    <option value="Tarjeta">💳 Tarjeta / Transferencia</option>
+                </select>
+            </div>
+            <button (click)="cobrarInscripcion()"
+                    [disabled]="!pago.id_inscripcion || pago.monto_pagado <= 0"
+                    class="w-full py-5 bg-green-600 text-white rounded-2xl font-bold text-2xl shadow-lg hover:bg-green-700 hover:scale-[1.02] active:scale-95 transition-all disabled:bg-gray-300 disabled:scale-100 disabled:shadow-none">
+                ✅ Confirmar Cobro
+            </button>
+        </div>
+    </div>
+
+    <div *ngIf="!inscripcionSeleccionada && tipoSeleccionado > 0" class="text-center py-20 animate-fade-in">
+        <div class="text-7xl mb-4 opacity-20">💰</div>
+        <h3 class="text-gray-400 text-xl font-medium italic">Seleccione una cuenta para gestionar el saldo pendiente</h3>
+    </div>
+</div>

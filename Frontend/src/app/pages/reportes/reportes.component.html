@@ -1,0 +1,89 @@
+<div class="bg-[#003380] text-white p-6 flex items-center gap-6 shadow-lg w-full">
+    <div (click)="irAlDashboard()"
+         class="bg-white p-3 rounded-xl flex items-center justify-center shadow-inner cursor-pointer hover:bg-gray-100 transition-colors"
+         style="width: 80px; height: 80px;"
+         title="Volver al Inicio">
+        <img src="logo_sebaj.png" alt="Logo SEBAJ" class="max-h-full max-w-full object-contain">
+    </div>
+    <div>
+        <h1 class="text-3xl font-extrabold leading-tight">Gestión de Reportes</h1>
+        <p class="text-lg opacity-80">Generación y visualización de reportes</p>
+    </div>
+</div>
+
+<div class="p-8 bg-gray-50 min-h-screen">
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+        <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
+            <h3 class="text-gray-500 font-bold">Hoy</h3>
+            <p class="text-3xl font-black text-[#003380]">${{ estadisticas.dia | number:'1.2-2' }}</p>
+        </div>
+        <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
+            <h3 class="text-gray-500 font-bold">Esta Semana</h3>
+            <p class="text-3xl font-black text-[#003380]">${{ estadisticas.semana | number:'1.2-2' }}</p>
+        </div>
+        <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
+            <h3 class="text-gray-500 font-bold">Este Mes</h3>
+            <p class="text-3xl font-black text-[#003380]">${{ estadisticas.mes | number:'1.2-2' }}</p>
+        </div>
+    </div>
+
+    <div class="bg-white p-6 rounded-2xl shadow-sm mb-8 flex flex-wrap gap-6 items-end">
+        <div>
+            <label class="block text-sm font-bold mb-1 text-gray-700">Tipo de Reporte</label>
+            <select [(ngModel)]="filtros.tipo_reporte" class="border p-2 rounded-lg w-40">
+                <option value="general">Ver Todo</option>
+                <option value="talleres">Talleres</option>
+                <option value="consultas">Consultas</option>
+            </select>
+        </div>
+
+        <div>
+            <label class="block text-sm font-bold mb-1 text-gray-700">Fecha Inicio</label>
+            <input type="date" [(ngModel)]="filtros.fecha_inicio" class="border p-2 rounded-lg w-40">
+        </div>
+
+        <div>
+            <label class="block text-sm font-bold mb-1 text-gray-700">Fecha Fin</label>
+            <input type="date" [(ngModel)]="filtros.fecha_fin" class="border p-2 rounded-lg w-40">
+        </div>
+
+        <div class="flex gap-2">
+            <button (click)="generarReporte()" class="bg-[#003380] text-white px-6 py-2 rounded-lg font-bold hover:bg-blue-900 transition shadow-md">
+                Filtrar
+            </button>
+            <button (click)="descargarExcel()" class="bg-green-600 text-white px-4 py-2 rounded-lg font-bold hover:bg-green-700 transition shadow-md">
+                Exportar Excel
+            </button>
+        </div>
+    </div>
+
+    <div class="bg-white rounded-2xl shadow-sm overflow-hidden">
+        <table class="w-full text-left">
+            <thead class="bg-gray-100">
+                <tr>
+                    <th class="p-4 font-bold text-gray-700">Fecha Insc.</th>
+                    <th class="p-4 font-bold text-gray-700">Beneficiario</th>
+                    <th class="p-4 font-bold text-gray-700">Concepto</th>
+                    <th class="p-4 font-bold text-gray-700">Pagado</th>
+                    <th class="p-4 font-bold text-gray-700">Pendiente</th>
+                    <th class="p-4 font-bold text-gray-700">Método</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-100">
+                <tr *ngFor="let r of resultados" class="hover:bg-gray-50">
+                    <td class="p-4 text-sm">{{ r.fecha }}</td>
+                    <td class="p-4 text-sm">{{ r.beneficiario }}</td>
+                    <td class="p-4 text-sm font-medium">{{ r.concepto }}</td>
+                    <td class="p-4 text-sm font-bold text-green-600">{{ r.pagado | currency }}</td>
+                    <td class="p-4 text-sm font-bold text-red-600">{{ r.pendiente | currency }}</td>
+                    <td class="p-4 text-sm">{{ r.metodo }}</td>
+                </tr>
+                <tr *ngIf="resultados.length === 0">
+                    <td colspan="6" class="p-8 text-center text-gray-400">
+                        No hay datos para los filtros seleccionados.
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>

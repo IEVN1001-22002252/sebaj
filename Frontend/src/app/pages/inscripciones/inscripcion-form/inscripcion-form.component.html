@@ -1,0 +1,221 @@
+<div class="bg-[#003380] text-white p-6 flex items-center gap-6 shadow-lg w-full">
+    <div (click)="irAlDashboard()"
+         class="bg-white p-3 rounded-xl flex items-center justify-center shadow-inner cursor-pointer hover:bg-gray-100 transition-colors"
+         style="width: 80px; height: 80px;"
+         title="Volver al Inicio">
+        <img src="logo_sebaj.png" alt="Logo SEBAJ" class="max-h-full max-w-full object-contain">
+    </div>
+    <div>
+        <h1 class="text-3xl font-extrabold leading-tight">Inscripción a Talleres o Consultas</h1>
+        <p class="text-lg opacity-80">Inscripción de beneficiarios a talleres o consultas</p>
+    </div>
+</div>
+<div class="w-full px-4 py-8 bg-gray-50 min-h-screen">
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-10">
+        <div class="bg-white rounded-2xl shadow-md border border-gray-200 overflow-hidden">
+            <div class="bg-[#eef2f8] px-8 py-4 border-b flex items-center gap-2">
+                <span class="text-xl">👤</span>
+                <h2 class="text-[#003380] font-bold text-xl">Datos del Beneficiario</h2>
+            </div>
+            <div class="p-8 space-y-6">
+                <div>
+                    <label class="block text-sm font-bold text-gray-700 mb-2">Buscar Beneficiario</label>
+                    <div class="relative">
+                        <input type="text"
+                              [(ngModel)]="terminoBusqueda"
+                              (input)="filtrarBeneficiarios()"
+                              (focus)="mostrarDropdown = true"
+                              placeholder="Escribe el nombre del beneficiario..."
+                              class="w-full border-2 border-gray-100 rounded-xl py-3 px-4 focus:border-[#003380] outline-none transition-all">
+
+                        <div *ngIf="mostrarDropdown && beneficiariosFiltrados.length > 0"
+                            class="absolute z-10 w-full bg-white mt-1 border border-gray-200 rounded-xl shadow-xl max-h-60 overflow-y-auto">
+                            <div *ngFor="let b of beneficiariosFiltrados"
+                                (click)="seleccionarBeneficiario(b)"
+                                class="px-4 py-3 hover:bg-blue-50 cursor-pointer text-sm border-b last:border-b-0">
+                                {{b.nombre}} {{b.apellido_paterno}}
+                            </div>
+                        </div>
+                        <div *ngIf="mostrarDropdown && beneficiariosFiltrados.length === 0"
+                            class="absolute z-10 w-full bg-white mt-1 px-4 py-3 text-sm text-gray-400 border border-gray-200 rounded-xl">
+                            No se encontraron resultados.
+                        </div>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 gap-4">
+                    <div>
+                        <label class="text-xs font-bold text-gray-400 uppercase tracking-wider">CURP</label>
+                        <div class="bg-gray-50 p-3 rounded-lg text-gray-600 border border-gray-100 min-h-[48px] flex items-center">
+                            {{ beneficiarioSeleccionado?.curp || '---' }}
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="text-xs font-bold text-gray-400 uppercase tracking-wider">Teléfono</label>
+                            <div class="bg-gray-50 p-3 rounded-lg text-gray-600 border border-gray-100 min-h-[48px] flex items-center">
+                                {{ beneficiarioSeleccionado?.telefono || '---' }}
+                            </div>
+                        </div>
+                        <div>
+                            <label class="text-xs font-bold text-gray-400 uppercase tracking-wider">Correo electrónico</label>
+                            <div class="bg-gray-50 p-3 rounded-lg text-gray-600 border border-gray-100 min-h-[48px] flex items-center truncate">
+                                {{ beneficiarioSeleccionado?.correo || '---' }}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-2xl shadow-md border border-gray-200 overflow-hidden">
+            <div class="bg-[#eef2f8] px-8 py-4 border-b flex items-center gap-2">
+                <span class="text-xl">📖</span>
+                <h2 class="text-[#003380] font-bold text-xl">Datos del Taller o Consulta</h2>
+            </div>
+            <div class="p-8 space-y-6">
+                <div class="grid grid-cols-2 gap-4">
+                    <button (click)="seleccionarTipo(1)"
+                            [ngClass]="tipoSeleccionado === 1 ? 'bg-[#003380] text-white' : 'bg-gray-100 text-gray-500 hover:bg-gray-200'"
+                            class="py-3 rounded-xl font-bold transition-all flex items-center justify-center gap-2">
+                        🎨 Talleres
+                    </button>
+                    <button (click)="seleccionarTipo(2)"
+                            [ngClass]="tipoSeleccionado === 2 ? 'bg-[#003380] text-white' : 'bg-gray-100 text-gray-500 hover:bg-gray-200'"
+                            class="py-3 rounded-xl font-bold transition-all flex items-center justify-center gap-2">
+                        🩺 Consultas
+                    </button>
+                </div>
+                <div *ngIf="tipoSeleccionado > 0" class="animate-fade-in">
+                    <label class="block text-sm font-bold text-gray-700 mb-2">
+                        Seleccione {{ tipoSeleccionado === 1 ? 'el  Taller' : 'la Consulta' }}
+                    </label>
+                    <select [(ngModel)]="inscripcion.id_item" (change)="alCambiarItem()"
+                            class="w-full border-2 border-blue-100 rounded-xl py-3 px-4 bg-blue-50 focus:border-[#003380] outline-none">
+                        <option value="">-- Seleccionar --</option>
+                        <option *ngFor="let item of listaFiltrada"
+                                  [value]="tipoSeleccionado === 1 ? item.id_programa : item.id_servicio">
+                                  {{ tipoSeleccionado === 1 ? item.nombre_programa : item.nombre_servicio }}
+                        </option>
+                    </select>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="text-xs font-bold text-gray-400 uppercase tracking-wider">Horario / Disponibilidad</label>
+                        <div class="bg-gray-50 p-3 rounded-lg text-gray-600 border border-gray-100 min-h-[48px] flex items-center">
+                            {{ itemSeleccionado?.horario || 'No especificado' }}
+                        </div>
+                    </div>
+                    <div>
+                        <label class="text-xs font-bold text-gray-400 uppercase tracking-wider">Costo por sesión</label>
+                        <div class="bg-gray-50 p-3 rounded-lg text-[#003380] font-bold border border-gray-100 min-h-[48px] flex items-center">
+                            ${{ (itemSeleccionado?.costo_sesion || 0) | number:'1.2-2' }}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 h-fit">
+        <div class="bg-white rounded-2xl shadow-md border border-gray-200 overflow-hidden">
+            <div class="bg-[#eef2f8] px-8 py-4 border-b flex items-center gap-2">
+                <span class="text-xl">💳</span>
+                <h2 class="text-[#003380] font-bold text-xl">Resumen y Calendario</h2>
+            </div>
+            <div class="p-8 space-y-6">
+                <div class="grid grid-cols-2 gap-6">
+                    <div class="flex flex-col">
+                        <span class="text-gray-600 font-bold text-sm mb-1">Número de sesiones:</span>
+                        <input type="number" [(ngModel)]="inscripcion.num_sesiones" (change)="actualizarLimite()" (input)="calcularCostos()" min="1"
+                               class="w-full border-2 border-gray-100 rounded-lg p-2 focus:border-[#003380] outline-none font-bold">
+                    </div>
+                    <div class="flex flex-col">
+                        <span class="text-gray-600 font-bold text-sm mb-1">Descuento (%):</span>
+                        <input type="number" [(ngModel)]="inscripcion.descuento_porcentaje" (input)="calcularCostos()" min="0" max="100"
+                               class="w-full border-2 border-gray-100 rounded-lg p-2 focus:border-[#003380] outline-none text-green-600"
+                               placeholder="0">
+                    </div>
+                </div>
+
+                <div class="bg-blue-50 p-6 rounded-2xl border-2 border-blue-100 space-y-4">
+                    <div class="flex justify-between items-center">
+                        <label class="block text-sm font-black text-[#003380] uppercase">📅 Selección de Fechas</label>
+                        <span [ngClass]="fechasSeleccionadas.length === inscripcion.num_sesiones ? 'bg-green-600' : 'bg-[#003380]'"
+                              class="text-white text-xs px-3 py-1 rounded-full font-bold transition-colors">
+                            {{ fechasSeleccionadas.length }} / {{ inscripcion.num_sesiones }}
+                        </span>
+                    </div>
+
+                    <div class="relative">
+                        <input #calendarInput type="text" readonly
+                               placeholder="Click para abrir calendario..."
+                               class="w-full p-4 rounded-xl border-2 border-white shadow-sm outline-none focus:border-blue-400 bg-white cursor-pointer font-bold text-blue-900">
+                        <div class="absolute right-4 top-4 text-blue-200 pointer-events-none">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                            </svg>
+                        </div>
+                    </div>
+
+                    <p class="text-[10px] text-gray-500 italic">
+                        * Selecciona exactamente {{ inscripcion.num_sesiones }} fechas. El calendario no te permitirá marcar más.
+                    </p>
+
+                    <div class="flex flex-wrap gap-2 max-h-32 overflow-y-auto pr-1">
+                        <div *ngFor="let f of fechasSeleccionadas; let i=index"
+                             class="bg-white text-blue-800 text-[10px] font-bold px-2 py-1 rounded-md border border-blue-200 shadow-sm animate-fade-in">
+                            {{ f | date:'dd/MM/yy' }}
+
+                            <button (click)="eliminarFecha(i)"
+                              class="text-red-400 hover:text-red-600 font-bold text-xs ml-1 transition-colors">
+                              ✕
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="border-t pt-4 space-y-2 text-sm">
+                    <div class="flex justify-between text-gray-500">
+                        <span>Subtotal:</span>
+                        <span>${{ subtotal | number:'1.2-2' }}</span>
+                    </div>
+                    <div class="flex justify-between text-green-600 italic">
+                        <span>Ahorro aplicado:</span>
+                        <span>- ${{ montoDescuento | number:'1.2-2' }}</span>
+                    </div>
+                    <div class="flex justify-between text-red-500 font-bold border-t pt-4 text-2xl">
+                        <span>Monto Total:</span>
+                        <span>${{ total | number:'1.2-2' }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-2xl shadow-md border border-gray-200 p-8 flex flex-col justify-between">
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-sm font-bold text-gray-700 mb-2">Fecha de registro del sistema</label>
+                    <input type="date" [(ngModel)]="inscripcion.fecha_inscripcion" disabled
+                           class="w-full bg-gray-50 border border-gray-100 rounded-lg p-3 outline-none cursor-not-allowed font-mono text-sm">
+                </div>
+                <div>
+                    <label class="block text-sm font-bold text-gray-700 mb-2">Estado inicial</label>
+                    <input type="text" [value]="inscripcion.estado" disabled
+                           class="w-full bg-gray-100 border border-gray-200 rounded-lg p-3 text-gray-500 cursor-not-allowed font-bold">
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 gap-3 mt-6">
+                <button (click)="guardarInscripcion()"
+                        [disabled]="!inscripcion.id_item || !inscripcion.beneficiario_id || fechasSeleccionadas.length !== inscripcion.num_sesiones"
+                        class="w-full py-4 bg-[#003380] text-white rounded-xl font-bold text-xl shadow-lg hover:bg-blue-900 transition-all disabled:bg-gray-300 disabled:shadow-none">
+                    🚀 Registrar inscripción
+                </button>
+                <button (click)="limpiarFormulario()"
+                        class="w-full py-3 border-2 border-gray-200 rounded-lg font-bold text-gray-500 hover:bg-gray-50 hover:text-red-500 hover:border-red-100 transition-all">
+                    ❌ Cancelar registro
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
